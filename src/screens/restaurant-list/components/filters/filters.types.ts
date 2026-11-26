@@ -10,6 +10,7 @@ export type FiltersProps = {
   price: PriceFilterValue;
   types: RestaurantType[];
   availableTypes: readonly RestaurantType[];
+  availableLocalities: readonly string[];
   onlyVisited: boolean;
   onSearchChange: (params: FiltersSearchChangeParams) => void;
   onLocalityChange: (params: FiltersValueChangeParams) => void;

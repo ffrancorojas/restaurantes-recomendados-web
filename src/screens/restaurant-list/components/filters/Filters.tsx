@@ -13,6 +13,7 @@ export function Filters({
   price,
   types,
   availableTypes,
+  availableLocalities,
   onlyVisited,
   onSearchChange,
   onLocalityChange,
@@ -32,7 +33,7 @@ export function Filters({
     >
       <SearchFilter value={search} onChange={onSearchChange} />
       <div className="flex gap-medium filters-row">
-        <LocalityFilter value={locality} onChange={onLocalityChange} />
+        <LocalityFilter value={locality} options={availableLocalities} onChange={onLocalityChange} />
         <PriceFilter value={price} onChange={onPriceChange} />
       </div>
       <TypesFilter value={types} options={availableTypes} onChange={onTypesChange} />

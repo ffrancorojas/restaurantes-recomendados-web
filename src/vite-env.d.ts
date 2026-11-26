@@ -2,6 +2,10 @@
 /// <reference types="vite-plugin-pwa/client" />
 
 interface ImportMetaEnv {
+  readonly DEV: boolean;
+  readonly MODE: string;
+  readonly VITE_ENVIRONMENT: string;
+  readonly VITE_LOCAL_AUTH: string;
   readonly VITE_API_URL: string;
   readonly VITE_FIREBASE_API_KEY: string;
   readonly VITE_FIREBASE_AUTH_DOMAIN: string;

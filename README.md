@@ -4,6 +4,18 @@ Aplicación web instalable construida con React, TypeScript y Vite. Usa el mismo
 
 ## Desarrollo
 
+Para arrancar el entorno completo en local desde este repositorio:
+
+```powershell
+npm run local
+```
+
+El comando usa el backend del repositorio hermano `restaurantes-recomendados`, levanta PostgreSQL con Docker, aplica migraciones pendientes y carga restaurantes mock si la base local está vacía. Fuerza tanto la API como el frontend a `localhost` y el backend rechaza el bypass de login si la base no es local. En ese modo, el login se omite y aparece un banner de desarrollo. Los mocks y los cambios que hagas se guardan en el volumen local de Docker; no se conectan a la base ni a la API remotas.
+
+Requisitos: Node.js, npm y Docker Desktop iniciado. El primer arranque puede tardar mientras instala dependencias y crea la base local.
+
+Para arrancar solo el frontend con configuración manual:
+
 ```powershell
 npm install
 Copy-Item .env.example .env

@@ -20,6 +20,7 @@ export function RestaurantListScreen() {
     hasActiveFilters,
     filtersOpen,
     availableTypes,
+    availableLocalities,
     setSearch,
     setLocality,
     setPrice,
@@ -54,6 +55,7 @@ export function RestaurantListScreen() {
         <Filters
           {...listState}
           availableTypes={availableTypes}
+          availableLocalities={availableLocalities}
           onSearchChange={({ value }) => setSearch(value)}
           onLocalityChange={({ value }) => setLocality(value)}
           onPriceChange={({ value }) => setPrice(value as typeof listState.price)}

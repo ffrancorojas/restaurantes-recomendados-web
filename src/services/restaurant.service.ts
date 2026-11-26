@@ -30,6 +30,8 @@ export const restaurantService = {
   },
   listTypes: ({ token }: AuthRequestParams) =>
     httpRequest<RestaurantType[]>({ path: '/restaurants/types', token }),
+  listLocalities: ({ token }: AuthRequestParams) =>
+    httpRequest<string[]>({ path: '/restaurants/localities', token }),
   listRecommenders: ({ token }: AuthRequestParams) =>
     httpRequest<string[]>({ path: '/restaurants/recommenders', token }),
   exportAll: ({ token }: AuthRequestParams) => httpDownload({ path: '/restaurants/export', token }),

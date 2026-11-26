@@ -1,4 +1,5 @@
 import { useAuthenticatedSession } from '@app/router/router.context';
+import { useAppContext } from '@app/app.context';
 import { getErrorMessage } from '@app/app.tools';
 import { restaurantService, type CreateRestaurantParams } from '@services';
 import type { SaveRestaurantFormParams } from '@components/restaurant-form';
@@ -15,6 +16,7 @@ async function createRestaurant({ token, data }: CreateRestaurantParams): Promis
 export function useRestaurantCreateScreen() {
   const navigate = useNavigate();
   const session = useAuthenticatedSession();
+  const { refreshLocalities } = useAppContext();
   const [error, setError] = useState('');
   const [searchParams] = useSearchParams();
   const shareToken = searchParams.get('share');
@@ -38,7 +40,10 @@ export function useRestaurantCreateScreen() {
 
   const saveRestaurant = async ({ data }: SaveRestaurantFormParams): Promise<void> => {
     return createRestaurant({ token: session.accessToken, data })
-      .then(() => navigate('/restaurants'))
+      .then(() => {
+        refreshLocalities();
+        navigate('/restaurants');
+      })
       .catch((cause) =>
         setError(getErrorMessage({ cause, fallback: 'No se pudo crear el restaurante.' })),
       );

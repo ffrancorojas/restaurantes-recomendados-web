@@ -1,16 +1,24 @@
-import { TextField } from '@components/ui/controls/standalone/text-field';
+import { SelectField } from '@components/ui/controls/standalone/select-field';
 import type { FiltersValueChangeParams } from '../../filters.types';
 
-type LocalityFilterProps = { value: string; onChange: (params: FiltersValueChangeParams) => void };
+type LocalityFilterProps = {
+  value: string;
+  options: readonly string[];
+  onChange: (params: FiltersValueChangeParams) => void;
+};
 
-export function LocalityFilter({ value, onChange }: LocalityFilterProps) {
+export function LocalityFilter({ value, options, onChange }: LocalityFilterProps) {
   return (
-    <TextField
-      aria-label="Filtrar por localidad"
+    <SelectField
+      label="Localidad"
       className="min-width-zero"
       value={value}
+      options={[
+        { value: '', label: 'Todas las localidades' },
+        ...options.map((locality) => ({ value: locality, label: locality })),
+      ]}
+      emptyValueLabel="Todas las localidades"
       onChange={onChange}
-      placeholder="Localidad: ej. Madrid"
     />
   );
 }

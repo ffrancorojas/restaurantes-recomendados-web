@@ -1,4 +1,5 @@
 import { Button } from '@components/ui/buttons';
+import { SelectField } from '@components/ui/controls/standalone/select-field';
 import { useAppContext } from '@app/app.context';
 import { useNavigate } from 'react-router-dom';
 import { ExportDialog } from './components';
@@ -8,7 +9,15 @@ import './homeScreen.styles.scss';
 export function HomeScreen() {
   const navigate = useNavigate();
   const { logout } = useAppContext();
-  const { exporting, exportNotice, setExportNotice, exportRestaurants } = useHomeScreen();
+  const {
+    exporting,
+    exportNotice,
+    setExportNotice,
+    exportRestaurants,
+    availableLocalities,
+    selectedLocality,
+    setSelectedLocality,
+  } = useHomeScreen();
 
   return (
     <main className="flex-column background-app justify-content-center padding-screen-mobile home-screen-screen">
@@ -25,6 +34,18 @@ export function HomeScreen() {
           Guarda cada sitio que quieres probar y encuéntralo cuando lo necesites.
         </p>
         <div className="flex-column gap-large width-full home-screen-actions">
+          <div className="flex-column gap-small">
+            <SelectField
+              label="Localidad"
+              value={selectedLocality}
+              options={[
+                { value: '', label: 'Todas las localidades' },
+                ...availableLocalities.map((locality) => ({ value: locality, label: locality })),
+              ]}
+              emptyValueLabel="Todas las localidades"
+              onChange={({ value }) => setSelectedLocality(value)}
+            />
+          </div>
           <Button.Text
             rightText="Nueva entrada"
             iconName="add"
@@ -35,7 +56,12 @@ export function HomeScreen() {
             leftText="Ver listado"
             variant="secondary"
             className="width-full"
-            onClick={() => navigate('/restaurants')}
+            onClick={() =>
+              navigate(
+                '/restaurants',
+                selectedLocality ? { state: { locality: selectedLocality } } : undefined,
+              )
+            }
           />
         </div>
       </section>
@@ -51,7 +77,7 @@ export function HomeScreen() {
             {
               text: exporting ? 'Exportando…' : 'Exportar a Excel',
               iconName: 'download',
-              onClick: () => void exportRestaurants(),
+              onClick: exportRestaurants,
               disabled: exporting,
             },
           ]}
@@ -60,7 +86,7 @@ export function HomeScreen() {
           leftText="Cerrar sesión"
           variant="secondary"
           className="home-screen-logout-button"
-          onClick={() => void logout()}
+          onClick={logout}
         />
       </footer>
       <ExportDialog

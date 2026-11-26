@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { restaurantService } from '@services';
+import { useAppContext } from '@app/app.context';
 import { useAuthenticatedSession } from '@app/router/router.context';
 import { getErrorMessage } from '@app/app.tools';
 import type { Restaurant, RestaurantType } from '@contracts';
@@ -17,10 +18,17 @@ import { getRestaurantListParams } from './useRestaurantListScreen.tools';
 
 export function useRestaurantListScreen() {
   const navigate = useNavigate();
+  const location = useLocation();
   const session = useAuthenticatedSession();
+  const { availableLocalities, refreshLocalities } = useAppContext();
+  const initialListState = useMemo(() => {
+    const routeLocality = (location.state as { locality?: unknown } | null)?.locality;
+    const locality = typeof routeLocality === 'string' ? routeLocality : '';
+    return { ...INITIAL_RESTAURANT_LIST_STATE, locality };
+  }, [location.state]);
   const requestId = useRef(0);
-  const appliedListState = useRef(INITIAL_RESTAURANT_LIST_STATE);
-  const [listState, setListState] = useState<RestaurantListState>(INITIAL_RESTAURANT_LIST_STATE);
+  const appliedListState = useRef(initialListState);
+  const [listState, setListState] = useState<RestaurantListState>(initialListState);
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [availableTypes, setAvailableTypes] = useState<RestaurantType[]>([]);
   const [page, setPage] = useState(1);
@@ -70,7 +78,7 @@ export function useRestaurantListScreen() {
   useEffect(() => {
     getAvailableTypes();
     getAllRestaurants({
-      filters: INITIAL_RESTAURANT_LIST_STATE,
+      filters: initialListState,
       requestedPage: 1,
       requestedPageSize: RESTAURANT_PAGE_SIZES[0],
     });
@@ -78,7 +86,7 @@ export function useRestaurantListScreen() {
     return () => {
       requestId.current += 1;
     };
-  }, [getAllRestaurants, getAvailableTypes]);
+  }, [getAllRestaurants, getAvailableTypes, initialListState]);
 
   const hasActiveFilters = Boolean(
     appliedListState.current.search.trim() ||
@@ -136,6 +144,7 @@ export function useRestaurantListScreen() {
       .remove({ token: session.accessToken, id: restaurantToRemove.id })
       .then(() => {
         setRestaurantToRemove(null);
+        refreshLocalities();
         return getAllRestaurants({
           filters: appliedListState.current,
           requestedPage: page,
@@ -145,15 +154,26 @@ export function useRestaurantListScreen() {
       .catch((cause) =>
         setError(getErrorMessage({ cause, fallback: 'No se pudo eliminar el restaurante.' })),
       );
-  }, [getAllRestaurants, page, pageSize, restaurantToRemove, session.accessToken]);
+  }, [
+    getAllRestaurants,
+    page,
+    pageSize,
+    refreshLocalities,
+    restaurantToRemove,
+    session.accessToken,
+  ]);
 
   const onEdit = useCallback(
     (restaurant: Restaurant) => navigate(`/restaurants/${restaurant.id}/edit`),
     [navigate],
   );
   const onShare = useCallback(
-    (restaurant: Restaurant) => shareRestaurant({ data: restaurant }),
-    [],
+    (restaurant: Restaurant) =>
+      shareRestaurant({
+        data: restaurant,
+        senderName: session.user.nick?.trim() || session.user.name.trim() || session.user.email,
+      }),
+    [session.user.email, session.user.name, session.user.nick],
   );
   const onVisit = useCallback(
     (restaurant: Restaurant) => navigate(`/restaurants/${restaurant.id}/visit`),
@@ -176,6 +196,7 @@ export function useRestaurantListScreen() {
     hasActiveFilters,
     filtersOpen,
     availableTypes,
+    availableLocalities,
     setSearch,
     setLocality,
     setPrice,

@@ -17,15 +17,17 @@ function fromBase64Url(value: string) {
   return new TextDecoder().decode(Uint8Array.from(binary, (character) => character.charCodeAt(0)));
 }
 
-export function encodeRestaurantShare({ data }: ShareRestaurantParams) {
+export function encodeRestaurantShare({ data, senderName }: ShareRestaurantParams) {
+  const senderOpinion = data.opinion.trim();
+  const senderNote = senderOpinion ? `${senderName.trim() || 'Usuario'}: ${senderOpinion}` : '';
   const shareData: RestaurantShareData = {
     name: data.name,
     locality: data.locality,
     dishes: data.dishes,
     price: data.price,
     type: data.type,
-    notes: data.notes,
-    recommendedBy: data.recommendedBy,
+    notes: [data.notes.trim(), senderNote].filter(Boolean).join('\n\n'),
+    recommendedBy: senderName,
   };
   return toBase64Url(JSON.stringify(shareData));
 }
@@ -40,13 +42,13 @@ export function decodeRestaurantShare(token: string): Partial<RestaurantFormData
   }
 }
 
-export function createRestaurantShareUrl({ data }: ShareRestaurantParams) {
-  const token = encodeRestaurantShare({ data });
+export function createRestaurantShareUrl({ data, senderName }: ShareRestaurantParams) {
+  const token = encodeRestaurantShare({ data, senderName });
   return `${window.location.origin}/restaurants/new?share=${encodeURIComponent(token)}`;
 }
 
-export async function shareRestaurant({ data }: ShareRestaurantParams) {
-  const url = createRestaurantShareUrl({ data });
+export async function shareRestaurant({ data, senderName }: ShareRestaurantParams) {
+  const url = createRestaurantShareUrl({ data, senderName });
   const title = `Restaurante recomendado: ${data.name}`;
   if (navigator.share) {
     await navigator.share({ title, text: 'Te comparto este restaurante.', url });

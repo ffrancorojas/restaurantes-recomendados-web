@@ -3,6 +3,8 @@ import type { AuthSession } from '@contracts';
 
 export type AppContextValue = {
   session: AuthSession | null;
+  availableLocalities: string[];
+  refreshLocalities: () => Promise<void>;
   error: string;
   loggingIn: boolean;
   login: () => Promise<void>;
