@@ -1,6 +1,23 @@
 .home-screen-screen {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100vh;
+  max-height: 100dvh;
+  overflow: hidden;
   padding: 2rem 1.75rem 1.5rem;
+}
+
+.app-layout-development:has(.home-screen-screen) {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.app-layout-development:has(.home-screen-screen) .home-screen-screen {
+  flex: 1;
+  min-height: 0;
 }
 
 .home-screen-content {

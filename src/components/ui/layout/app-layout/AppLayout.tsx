@@ -8,7 +8,7 @@ export function AppLayout({ children }: AppLayoutProps) {
     import.meta.env.DEV && ['local', 'dev', 'development'].includes(environment);
 
   return (
-    <>
+    <div className={showDevelopmentBanner ? 'app-layout-development' : undefined}>
       {showDevelopmentBanner && (
         <Alert
           severity="warning"
@@ -21,6 +21,6 @@ export function AppLayout({ children }: AppLayoutProps) {
       )}
       {children}
       <InstallPrompt />
-    </>
+    </div>
   );
 }
